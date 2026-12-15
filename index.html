@@ -198,14 +198,20 @@
             try { if (sessionStorage.getItem('mjm_auth_session_active_v1') === '1') return true; } catch (e) {}
             return /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || '');
         }
+        function buildHandoffUrl(baseUrl, label) {
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            const exp = Date.now() + 120000;
+            const u = encodeURIComponent((label || '').slice(0, 80));
+            return `${baseUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${u}`;
+        }
         function redirectToTarget(userLabel) {
             setSharedPortalSession(true, userLabel);
             if (target === 'absensi') {
-                window.location.replace(ABSENSI_URL);
+                window.location.replace(buildHandoffUrl(ABSENSI_URL, userLabel));
             } else if (target === 'stuffing') {
-                window.location.replace(STUFFING_URL);
+                window.location.replace(buildHandoffUrl(STUFFING_URL, userLabel));
             } else {
-                window.location.replace(INVOICE_URL);
+                window.location.replace(buildHandoffUrl(INVOICE_URL, userLabel));
             }
         }
 
