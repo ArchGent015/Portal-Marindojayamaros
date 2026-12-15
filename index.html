@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Login - PT MARINDO JAYA MAROS</title>
+    <link rel="icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
+    <link rel="apple-touch-icon" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: { 800: '#163459', 900: '#0f2542', 950: '#0a182b' },
+                        ocean: { 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1' },
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .hero-grid-pattern {
+            background-image:
+                linear-gradient(to right, rgba(186, 230, 253, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-[#0d223e] to-navy-800 p-4 overflow-y-auto antialiased">
+    <div class="fixed inset-0 hero-grid-pattern pointer-events-none"></div>
+    <div class="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-ocean-600 px-6 py-4 text-white text-center relative">
+            <div class="absolute top-3 right-3 inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-white/15 border border-white/20 text-[10px] font-bold">
+                <button type="button" data-lang="id" onclick="setPortalLang('id')" id="lang-id" class="px-2 py-0.5 rounded-md bg-white text-navy-950 transition cursor-pointer">ID</button>
+                <button type="button" data-lang="en" onclick="setPortalLang('en')" id="lang-en" class="px-2 py-0.5 rounded-md text-white/80 hover:text-white transition cursor-pointer">EN</button>
+            </div>
+            <div class="w-12 h-12 mx-auto mb-2 flex items-center justify-center">
+                <img src="https://marindojayamaros.com/LOGO%20MARINDO%201.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain">
+            </div>
+            <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">PT MARINDO JAYA MAROS</h1>
+            <p id="portal-sub" class="text-[11px] text-navy-200 mt-0.5">Portal Administrasi Terpadu</p>
+
+            <div class="grid grid-cols-2 gap-1.5 mt-3.5 p-1 rounded-xl bg-white/10 border border-white/15">
+                <button type="button" id="tab-login" onclick="switchMode('login')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">Masuk (Login)</button>
+                <button type="button" id="tab-signup" onclick="switchMode('signup')" class="py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition cursor-pointer">Daftar Akun (Sign Up)</button>
+            </div>
+        </div>
+
+        <div class="px-6 pt-3">
+            <label id="target-lbl" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tujuan Sistem Setelah Masuk</label>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" id="target-invoice" onclick="setTarget('invoice')" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold border-2 border-ocean-600 bg-sky-50 text-navy-950 transition cursor-pointer">
+                    <i data-lucide="receipt" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                    <span id="target-inv-label" class="truncate">Sistem Invoice</span>
+                </button>
+                <button type="button" id="target-stuffing" onclick="setTarget('stuffing')" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-semibold border-2 border-slate-200 bg-white text-slate-600 hover:border-emerald-400 hover:text-emerald-800 transition cursor-pointer">
+                    <i data-lucide="container" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                    <span id="target-stf-label" class="truncate">Sistem Stuffing</span>
+                </button>
+                <button type="button" id="target-absensi" onclick="setTarget('absensi')" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-semibold border-2 border-slate-200 bg-white text-slate-600 hover:border-amber-400 hover:text-amber-800 transition cursor-pointer">
+                    <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                    <span id="target-abs-label" class="truncate">Sistem Absensi</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="feedback-box" class="hidden mx-6 mt-2.5 px-3 py-2 rounded-xl text-xs font-medium border"></div>
+
+        <form id="portal-form" onsubmit="submitAuth(event)" class="px-6 pt-3 pb-4 space-y-2.5 text-sm">
+            <div id="name-wrap" class="hidden">
+                <label id="lbl-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap / Jabatan Staf <span class="text-rose-500">*</span></label>
+                <input type="text" id="display-name" placeholder="Mis: Admin Keuangan / Siti" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white">
+            </div>
+            <div>
+                <label id="lbl-email" class="block text-xs font-bold text-slate-700 mb-1">Alamat Email <span class="text-rose-500">*</span></label>
+                <input type="email" id="auth-email" required placeholder="nama@perusahaan.com" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white">
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label id="lbl-pass" class="block text-xs font-bold text-slate-700">Kata Sandi (Password) <span class="text-rose-500">*</span></label>
+                    <button type="button" id="btn-forgot" onclick="resetPassword()" class="text-[11px] font-semibold text-ocean-600 hover:text-navy-900 cursor-pointer">Lupa Password?</button>
+                </div>
+                <div class="relative">
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white">
+                    <button type="button" id="toggle-pass-btn" onclick="togglePasswordVisibility()" aria-label="Lihat / Sembunyikan Password" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-navy-950 transition cursor-pointer">
+                        <i id="toggle-pass-icon" data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="sec-wrap" class="hidden">
+                <label id="lbl-sec" class="block text-xs font-bold text-slate-700 mb-1">Kode Keamanan Perusahaan <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="password" id="auth-sec-code" placeholder="Masukkan kode keamanan" class="w-full pl-10 pr-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-ocean-600 focus:bg-white">
+                </div>
+            </div>
+            <button type="submit" id="submit-btn" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-navy-950 hover:bg-ocean-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+                <i data-lucide="log-in" class="w-4 h-4 text-ocean-300"></i>
+                <span id="submit-label">Masuk ke Sistem Invoice</span>
+            </button>
+        </form>
+
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 text-center text-[11px] text-slate-600 space-y-1.5">
+            <div class="leading-snug">
+                <p id="footer-desc">Akses terpadu untuk Invoice, Stuffing &amp; Absensi</p>
+                <p class="font-bold text-navy-950">PT Marindo Jaya Maros</p>
+            </div>
+            <div>
+                <a href="https://marindojayamaros.com/index.html" id="back-home-link" class="inline-flex items-center gap-1 font-semibold text-ocean-700 hover:text-ocean-900">&larr; Kembali ke Halaman Profil Perusahaan</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            sendPasswordResetEmail,
+            signOut,
+            setPersistence,
+            browserSessionPersistence
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const SECURITY_CODE = 'Marindo888';
+        const ABSENSI_URL = 'https://absensi.marindojayamaros.com/';
+        const INVOICE_URL = 'https://invoice.marindojayamaros.com/';
+        const STUFFING_URL = 'https://stuffing.marindojayamaros.com/';
+        const firebaseConfig = {
+            apiKey: "AIzaSyDZsLl3FmSxzS1Yw4oxOdGUG45UBd8WZB8",
+            authDomain: "invoice-pt-marindoj-aya-maros.firebaseapp.com",
+            projectId: "invoice-pt-marindoj-aya-maros",
+            storageBucket: "invoice-pt-marindoj-aya-maros.firebasestorage.app",
+            messagingSenderId: "457495238323",
+            appId: "1:457495238323:web:e22ec4e04b9d7993bc42c6",
+            measurementId: "G-56P5BZ5SX8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        setPersistence(auth, browserSessionPersistence).catch(() => {});
+
+        let mode = 'login';
+        let portalLang = 'id';
+        try {
+            const saved = localStorage.getItem('mjm_landing_lang');
+            if (saved === 'en' || saved === 'id') portalLang = saved;
+        } catch (e) {}
+
+        const params = new URLSearchParams(window.location.search);
+        let target = params.get('target');
+        if (target !== 'stuffing' && target !== 'absensi') target = 'invoice';
+
+        function showFeedback(msg, type = 'error') {
+            const box = document.getElementById('feedback-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.className = 'mx-6 mt-2.5 px-3 py-2 rounded-xl text-xs font-medium border ' + (
+                type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
+            );
+            box.classList.remove('hidden');
+        }
+
+        function setSharedPortalSession(active, label) {
+            try {
+                if (active) {
+                    sessionStorage.setItem('mjm_auth_session_active_v1', '1');
+                    if (label) sessionStorage.setItem('mjm_auth_user_label', label);
+                } else {
+                    sessionStorage.removeItem('mjm_auth_session_active_v1');
+                    sessionStorage.removeItem('mjm_auth_user_label');
+                }
+            } catch (e) {}
+            const isDomain = location.hostname.endsWith('marindojayamaros.com');
+            const domainAttr = isDomain ? '; Domain=.marindojayamaros.com' : '';
+            const secAttr = location.protocol === 'https:' ? '; Secure' : '';
+            if (active) {
+                document.cookie = `mjm_portal_auth=1; Path=/${domainAttr}; Max-Age=28800; SameSite=Lax${secAttr}`;
+            } else {
+                document.cookie = `mjm_portal_auth=; Path=/${domainAttr}; Max-Age=0; SameSite=Lax${secAttr}`;
+            }
+        }
+        function hasSharedPortalSession() {
+            try { if (sessionStorage.getItem('mjm_auth_session_active_v1') === '1') return true; } catch (e) {}
+            return /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || '');
+        }
+        function redirectToTarget(userLabel) {
+            setSharedPortalSession(true, userLabel);
+            if (target === 'absensi') {
+                window.location.replace(ABSENSI_URL);
+            } else if (target === 'stuffing') {
+                window.location.replace(STUFFING_URL);
+            } else {
+                window.location.replace(INVOICE_URL);
+            }
+        }
+
+        if (params.get('action') === 'logout') {
+            setSharedPortalSession(false, '');
+            signOut(auth).catch(() => {});
+        } else if (hasSharedPortalSession()) {
+            redirectToTarget(sessionStorage.getItem('mjm_auth_user_label') || '');
+        }
+
+        const PORTAL_DICT = {
+            id: {
+                sub: 'Portal Administrasi Terpadu',
+                tabLogin: 'Masuk (Login)',
+                tabSignup: 'Daftar Akun (Sign Up)',
+                targetLbl: 'Tujuan Sistem Setelah Masuk',
+                targetInv: 'Sistem Invoice',
+                targetStf: 'Sistem Stuffing',
+                targetAbs: 'Sistem Absensi',
+                lblName: 'Nama Lengkap / Jabatan Staf',
+                phName: 'Mis: Admin Keuangan / Siti',
+                lblEmail: 'Alamat Email',
+                phEmail: 'nama@perusahaan.com',
+                lblPass: 'Kata Sandi (Password)',
+                phPass: 'Minimal 6 karakter',
+                forgot: 'Lupa Password?',
+                lblSec: 'Kode Keamanan Perusahaan',
+                phSec: 'Masukkan kode keamanan',
+                footerDesc: 'Akses terpadu untuk Invoice, Stuffing & Absensi',
+                backHome: '← Kembali ke Halaman Profil Perusahaan',
+                errEmail: 'Masukkan alamat email terlebih dahulu.',
+                resetSent: 'Tautan reset kata sandi telah dikirim ke ',
+                resetFail: 'Gagal mengirim reset password: ',
+                errName: 'Nama lengkap / jabatan wajib diisi.',
+                errSec: 'Kode keamanan perusahaan salah.',
+                errAuth: 'Autentikasi gagal.'
+            },
+            en: {
+                sub: 'Integrated Administration Portal',
+                tabLogin: 'Sign In (Login)',
+                tabSignup: 'Create Account (Sign Up)',
+                targetLbl: 'Target System After Sign In',
+                targetInv: 'Invoice System',
+                targetStf: 'Stuffing System',
+                targetAbs: 'Attendance System',
+                lblName: 'Full Name / Staff Role',
+                phName: 'e.g. Finance Admin / Siti',
+                lblEmail: 'Email Address',
+                phEmail: 'name@company.com',
+                lblPass: 'Password',
+                phPass: 'Minimum 6 characters',
+                forgot: 'Forgot Password?',
+                lblSec: 'Company Security Code',
+                phSec: 'Enter security code',
+                footerDesc: 'Unified access for Invoice, Stuffing & Attendance',
+                backHome: '← Back to Company Profile Page',
+                errEmail: 'Please enter your email address first.',
+                resetSent: 'Password reset link has been sent to ',
+                resetFail: 'Failed to send password reset: ',
+                errName: 'Full name / staff role is required.',
+                errSec: 'Invalid company security code.',
+                errAuth: 'Authentication failed.',
+                title: 'Login Portal - PT MARINDO JAYA MAROS'
+            }
+        };
+        PORTAL_DICT.id.title = 'Portal Login - PT MARINDO JAYA MAROS';
+
+        function translateAuthError(err) {
+            const code = err?.code || '';
+            const isEn = portalLang === 'en';
+            const map = {
+                'auth/invalid-credential': isEn ? 'Invalid email or password.' : 'Email atau kata sandi tidak sesuai.',
+                'auth/user-not-found': isEn ? 'Account not found.' : 'Akun tidak ditemukan.',
+                'auth/wrong-password': isEn ? 'Incorrect password.' : 'Kata sandi salah.',
+                'auth/email-already-in-use': isEn ? 'Email is already registered.' : 'Email sudah terdaftar.',
+                'auth/weak-password': isEn ? 'Password must be at least 6 characters.' : 'Kata sandi minimal 6 karakter.',
+                'auth/too-many-requests': isEn ? 'Too many attempts. Please try again later.' : 'Terlalu banyak percobaan. Silakan coba lagi nanti.',
+                'auth/network-request-failed': isEn ? 'Network connection error.' : 'Gangguan koneksi jaringan.'
+            };
+            return map[code] || (isEn ? PORTAL_DICT.en.errAuth : PORTAL_DICT.id.errAuth);
+        }
+
+        window.setPortalLang = function(lang) {
+            portalLang = lang === 'en' ? 'en' : 'id';
+            const d = PORTAL_DICT[portalLang];
+            try { localStorage.setItem('mjm_landing_lang', portalLang); } catch (e) {}
+            document.documentElement.lang = portalLang;
+            document.title = d.title;
+            document.getElementById('portal-sub').textContent = d.sub;
+            document.getElementById('tab-login').textContent = d.tabLogin;
+            document.getElementById('tab-signup').textContent = d.tabSignup;
+            document.getElementById('target-lbl').textContent = d.targetLbl;
+            document.getElementById('target-inv-label').textContent = d.targetInv;
+            document.getElementById('target-stf-label').textContent = d.targetStf;
+            document.getElementById('target-abs-label').textContent = d.targetAbs;
+            document.getElementById('lbl-name').innerHTML = `${d.lblName} <span class="text-rose-500">*</span>`;
+            document.getElementById('display-name').placeholder = d.phName;
+            document.getElementById('lbl-email').innerHTML = `${d.lblEmail} <span class="text-rose-500">*</span>`;
+            document.getElementById('auth-email').placeholder = d.phEmail;
+            document.getElementById('lbl-pass').innerHTML = `${d.lblPass} <span class="text-rose-500">*</span>`;
+            document.getElementById('auth-password').placeholder = d.phPass;
+            document.getElementById('btn-forgot').textContent = d.forgot;
+            document.getElementById('lbl-sec').innerHTML = `${d.lblSec} <span class="text-rose-500">*</span>`;
+            document.getElementById('auth-sec-code').placeholder = d.phSec;
+            document.getElementById('footer-desc').textContent = d.footerDesc;
+            document.getElementById('back-home-link').textContent = d.backHome;
+            document.getElementById('lang-id').className = portalLang === 'id' ? 'px-2 py-0.5 rounded-md bg-white text-navy-950 transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-white/80 hover:text-white transition cursor-pointer';
+            document.getElementById('lang-en').className = portalLang === 'en' ? 'px-2 py-0.5 rounded-md bg-white text-navy-950 transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-white/80 hover:text-white transition cursor-pointer';
+            updateSubmitLabel();
+        };
+
+        function updateSubmitLabel() {
+            const lbl = document.getElementById('submit-label');
+            if (!lbl) return;
+            const isEn = portalLang === 'en';
+            if (mode === 'signup') {
+                lbl.textContent = isEn ? 'Create Account & Sign In' : 'Buat Akun & Masuk';
+            } else if (target === 'stuffing') {
+                lbl.textContent = isEn ? 'Sign In to Stuffing System' : 'Masuk ke Sistem Stuffing';
+            } else if (target === 'absensi') {
+                lbl.textContent = isEn ? 'Sign In to Attendance System' : 'Masuk ke Sistem Absensi';
+            } else {
+                lbl.textContent = isEn ? 'Sign In to Invoice System' : 'Masuk ke Sistem Invoice';
+            }
+        }
+
+        window.switchMode = function(newMode) {
+            mode = newMode === 'signup' ? 'signup' : 'login';
+            const isSignup = mode === 'signup';
+            document.getElementById('tab-login').className = !isSignup ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer' : 'py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition cursor-pointer';
+            document.getElementById('tab-signup').className = isSignup ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer' : 'py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition cursor-pointer';
+            document.getElementById('name-wrap').classList.toggle('hidden', !isSignup);
+            document.getElementById('sec-wrap').classList.toggle('hidden', !isSignup);
+            if (window.lucide) window.lucide.createIcons();
+            updateSubmitLabel();
+        };
+
+        window.setTarget = function(nextTarget) {
+            target = (nextTarget === 'stuffing' || nextTarget === 'absensi') ? nextTarget : 'invoice';
+            const baseBtn = 'flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-semibold border-2 border-slate-200 bg-white text-slate-600 transition cursor-pointer';
+            document.getElementById('target-invoice').className = baseBtn + ' hover:border-ocean-400 hover:text-navy-900';
+            document.getElementById('target-stuffing').className = baseBtn + ' hover:border-emerald-400 hover:text-emerald-800';
+            document.getElementById('target-absensi').className = baseBtn + ' hover:border-amber-400 hover:text-amber-800';
+            if (target === 'stuffing') {
+                document.getElementById('target-stuffing').className = 'flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition cursor-pointer';
+            } else if (target === 'absensi') {
+                document.getElementById('target-absensi').className = 'flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold border-2 border-amber-500 bg-amber-50 text-amber-950 transition cursor-pointer';
+            } else {
+                document.getElementById('target-invoice').className = 'flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-[11px] font-bold border-2 border-ocean-600 bg-sky-50 text-navy-950 transition cursor-pointer';
+            }
+            updateSubmitLabel();
+        };
+
+        window.resetPassword = async function() {
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            if (!email) {
+                showFeedback(PORTAL_DICT[portalLang].errEmail);
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showFeedback(PORTAL_DICT[portalLang].resetSent + email, 'success');
+            } catch (e) {
+                showFeedback(PORTAL_DICT[portalLang].resetFail + (e.message || e.code));
+            }
+        };
+
+        window.submitAuth = async function(ev) {
+            ev.preventDefault();
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const pass = document.getElementById('auth-password')?.value || '';
+            const btn = document.getElementById('submit-btn');
+            if (btn) btn.disabled = true;
+            try {
+                let user = null;
+                if (mode === 'signup') {
+                    const name = (document.getElementById('display-name')?.value || '').trim();
+                    const sec = (document.getElementById('auth-sec-code')?.value || '').trim();
+                    if (!name) { showFeedback(PORTAL_DICT[portalLang].errName); return; }
+                    if (sec !== SECURITY_CODE) { showFeedback(PORTAL_DICT[portalLang].errSec); return; }
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    await updateProfile(cred.user, { displayName: name });
+                    user = cred.user;
+                } else {
+                    const cred = await signInWithEmailAndPassword(auth, email, pass);
+                    user = cred.user;
+                }
+                redirectToTarget(user?.displayName || email);
+            } catch (e) {
+                showFeedback(translateAuthError(e));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        window.togglePasswordVisibility = function() {
+            const inp = document.getElementById('auth-password');
+            const ico = document.getElementById('toggle-pass-icon');
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (ico) ico.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.setPortalLang(portalLang);
+        window.setTarget(target);
+        if (window.lucide) window.lucide.createIcons();
+    </script>
+</body>
+</html>
