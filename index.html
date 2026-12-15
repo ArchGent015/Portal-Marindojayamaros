@@ -200,9 +200,9 @@
         }
         function buildHandoffUrl(baseUrl, label) {
             const sep = baseUrl.includes('?') ? '&' : '?';
-            const exp = Date.now() + 120000;
+            const exp = Date.now() + 300000;
             const u = encodeURIComponent((label || '').slice(0, 80));
-            return `${baseUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${u}`;
+            return `${baseUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${u}#mjm_auth=1`;
         }
         function redirectToTarget(userLabel) {
             setSharedPortalSession(true, userLabel);
@@ -218,7 +218,7 @@
         if (params.get('action') === 'logout') {
             setSharedPortalSession(false, '');
             signOut(auth).catch(() => {});
-        } else if (hasSharedPortalSession()) {
+        } else if (hasSharedPortalSession() && params.get('from') !== 'app') {
             redirectToTarget(sessionStorage.getItem('mjm_auth_user_label') || '');
         }
 
