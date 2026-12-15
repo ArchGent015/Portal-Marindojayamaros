@@ -150,7 +150,7 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        setPersistence(auth, browserSessionPersistence).catch(() => {});
+        const persistenceReady = setPersistence(auth, browserSessionPersistence).catch(() => {});
 
         let mode = 'login';
         let portalLang = 'id';
@@ -373,30 +373,44 @@
             }
         };
 
+        let isSubmittingAuth = false;
         window.submitAuth = async function(ev) {
             ev.preventDefault();
+            if (isSubmittingAuth) return;
             const email = (document.getElementById('auth-email')?.value || '').trim();
             const pass = document.getElementById('auth-password')?.value || '';
             const btn = document.getElementById('submit-btn');
+            const box = document.getElementById('feedback-box');
+            if (box) box.classList.add('hidden');
+
+            let name = '';
+            if (mode === 'signup') {
+                name = (document.getElementById('display-name')?.value || '').trim();
+                const sec = (document.getElementById('auth-sec-code')?.value || '').trim();
+                if (!name) { showFeedback(PORTAL_DICT[portalLang].errName); return; }
+                if (sec !== SECURITY_CODE) { showFeedback(PORTAL_DICT[portalLang].errSec); return; }
+            }
+
+            isSubmittingAuth = true;
             if (btn) btn.disabled = true;
             try {
+                await persistenceReady;
                 let user = null;
                 if (mode === 'signup') {
-                    const name = (document.getElementById('display-name')?.value || '').trim();
-                    const sec = (document.getElementById('auth-sec-code')?.value || '').trim();
-                    if (!name) { showFeedback(PORTAL_DICT[portalLang].errName); return; }
-                    if (sec !== SECURITY_CODE) { showFeedback(PORTAL_DICT[portalLang].errSec); return; }
                     const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    await updateProfile(cred.user, { displayName: name });
+                    try {
+                        await updateProfile(cred.user, { displayName: name });
+                    } catch (profErr) {}
                     user = cred.user;
                 } else {
                     const cred = await signInWithEmailAndPassword(auth, email, pass);
                     user = cred.user;
                 }
-                redirectToTarget(user?.displayName || email);
+                redirectToTarget(name || user?.displayName || email);
             } catch (e) {
                 showFeedback(translateAuthError(e));
             } finally {
+                isSubmittingAuth = false;
                 if (btn) btn.disabled = false;
             }
         };
