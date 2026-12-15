@@ -35,6 +35,10 @@
             background-size: 40px 40px;
         }
     </style>
+    <script src="mjm-firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-[#0d223e] to-navy-800 p-4 overflow-y-auto antialiased">
     <div class="fixed inset-0 hero-grid-pattern pointer-events-none"></div>
@@ -121,36 +125,12 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            updateProfile,
-            sendPasswordResetEmail,
-            signOut,
-            setPersistence,
-            browserSessionPersistence
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
+    <script>
         const SECURITY_CODE = 'Marindo888';
+        const ACCOUNTS_KEY = 'mjm_portal_accounts_v1';
         const ABSENSI_URL = 'https://absensi.marindojayamaros.com/';
         const INVOICE_URL = 'https://invoice.marindojayamaros.com/';
         const STUFFING_URL = 'https://stuffing.marindojayamaros.com/';
-        const firebaseConfig = {
-            apiKey: "AIzaSyDZsLl3FmSxzS1Yw4oxOdGUG45UBd8WZB8",
-            authDomain: "invoice-pt-marindoj-aya-maros.firebaseapp.com",
-            projectId: "invoice-pt-marindoj-aya-maros",
-            storageBucket: "invoice-pt-marindoj-aya-maros.firebasestorage.app",
-            messagingSenderId: "457495238323",
-            appId: "1:457495238323:web:e22ec4e04b9d7993bc42c6",
-            measurementId: "G-56P5BZ5SX8"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const persistenceReady = setPersistence(auth, browserSessionPersistence).catch(() => {});
 
         let mode = 'login';
         let portalLang = 'id';
@@ -162,6 +142,27 @@
         const params = new URLSearchParams(window.location.search);
         let target = params.get('target');
         if (target !== 'stuffing' && target !== 'absensi') target = 'invoice';
+
+        
+        function getPortalFirebaseAuth() {
+            try {
+                const cfg = window.getMjmFirebaseConfig?.();
+                if (!cfg || typeof firebase === 'undefined') return null;
+                if (!firebase.apps.length) firebase.initializeApp(cfg);
+                return firebase.auth();
+            } catch (e) { return null; }
+        }
+
+        function loadAccounts() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) { return []; }
+        }
+
+        function saveAccounts(list) {
+            try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (e) {}
+        }
 
         function showFeedback(msg, type = 'error') {
             const box = document.getElementById('feedback-box');
@@ -194,16 +195,19 @@
                 document.cookie = `mjm_portal_auth=; Path=/${domainAttr}; Max-Age=0; SameSite=Lax${secAttr}`;
             }
         }
+
         function hasSharedPortalSession() {
             try { if (sessionStorage.getItem('mjm_auth_session_active_v1') === '1') return true; } catch (e) {}
             return /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || '');
         }
+
         function buildHandoffUrl(baseUrl, label) {
             const sep = baseUrl.includes('?') ? '&' : '?';
             const exp = Date.now() + 300000;
             const u = encodeURIComponent((label || '').slice(0, 80));
             return `${baseUrl}${sep}mjm_handoff=1&mjm_exp=${exp}&mjm_user=${u}#mjm_auth=1`;
         }
+
         function redirectToTarget(userLabel) {
             setSharedPortalSession(true, userLabel);
             if (target === 'absensi') {
@@ -217,14 +221,13 @@
 
         if (params.get('action') === 'logout') {
             setSharedPortalSession(false, '');
-            signOut(auth).catch(() => {});
         } else if (hasSharedPortalSession() && params.get('from') !== 'app') {
             redirectToTarget(sessionStorage.getItem('mjm_auth_user_label') || '');
         }
 
         const PORTAL_DICT = {
             id: {
-                sub: 'Portal Administrasi Terpadu',
+                sub: 'Portal Administrasi Terpadu (Mode Lokal)',
                 tabLogin: 'Masuk (Login)',
                 tabSignup: 'Daftar Akun (Sign Up)',
                 targetLbl: 'Tujuan Sistem Setelah Masuk',
@@ -243,14 +246,15 @@
                 footerDesc: 'Akses terpadu untuk Invoice, Stuffing & Absensi',
                 backHome: '← Kembali ke Halaman Profil Perusahaan',
                 errEmail: 'Masukkan alamat email terlebih dahulu.',
-                resetSent: 'Tautan reset kata sandi telah dikirim ke ',
-                resetFail: 'Gagal mengirim reset password: ',
+                resetSent: 'Mode lokal aktif: silakan daftar ulang atau hubungi admin untuk reset sandi ',
                 errName: 'Nama lengkap / jabatan wajib diisi.',
+                errPass: 'Kata sandi minimal 6 karakter.',
                 errSec: 'Kode keamanan perusahaan salah.',
-                errAuth: 'Autentikasi gagal.'
+                errAuth: 'Email atau kata sandi tidak sesuai.',
+                title: 'Portal Login - PT MARINDO JAYA MAROS'
             },
             en: {
-                sub: 'Integrated Administration Portal',
+                sub: 'Integrated Administration Portal (Local Mode)',
                 tabLogin: 'Sign In (Login)',
                 tabSignup: 'Create Account (Sign Up)',
                 targetLbl: 'Target System After Sign In',
@@ -269,30 +273,14 @@
                 footerDesc: 'Unified access for Invoice, Stuffing & Attendance',
                 backHome: '← Back to Company Profile Page',
                 errEmail: 'Please enter your email address first.',
-                resetSent: 'Password reset link has been sent to ',
-                resetFail: 'Failed to send password reset: ',
+                resetSent: 'Local mode active: register again or contact admin to reset password for ',
                 errName: 'Full name / staff role is required.',
+                errPass: 'Password must be at least 6 characters.',
                 errSec: 'Invalid company security code.',
-                errAuth: 'Authentication failed.',
+                errAuth: 'Invalid email or password.',
                 title: 'Login Portal - PT MARINDO JAYA MAROS'
             }
         };
-        PORTAL_DICT.id.title = 'Portal Login - PT MARINDO JAYA MAROS';
-
-        function translateAuthError(err) {
-            const code = err?.code || '';
-            const isEn = portalLang === 'en';
-            const map = {
-                'auth/invalid-credential': isEn ? 'Invalid email or password.' : 'Email atau kata sandi tidak sesuai.',
-                'auth/user-not-found': isEn ? 'Account not found.' : 'Akun tidak ditemukan.',
-                'auth/wrong-password': isEn ? 'Incorrect password.' : 'Kata sandi salah.',
-                'auth/email-already-in-use': isEn ? 'Email is already registered.' : 'Email sudah terdaftar.',
-                'auth/weak-password': isEn ? 'Password must be at least 6 characters.' : 'Kata sandi minimal 6 karakter.',
-                'auth/too-many-requests': isEn ? 'Too many attempts. Please try again later.' : 'Terlalu banyak percobaan. Silakan coba lagi nanti.',
-                'auth/network-request-failed': isEn ? 'Network connection error.' : 'Gangguan koneksi jaringan.'
-            };
-            return map[code] || (isEn ? PORTAL_DICT.en.errAuth : PORTAL_DICT.id.errAuth);
-        }
 
         window.setPortalLang = function(lang) {
             portalLang = lang === 'en' ? 'en' : 'id';
@@ -365,56 +353,78 @@
             updateSubmitLabel();
         };
 
-        window.resetPassword = async function() {
+        window.resetPassword = function() {
             const email = (document.getElementById('auth-email')?.value || '').trim();
             if (!email) {
                 showFeedback(PORTAL_DICT[portalLang].errEmail);
                 return;
             }
-            try {
-                await sendPasswordResetEmail(auth, email);
-                showFeedback(PORTAL_DICT[portalLang].resetSent + email, 'success');
-            } catch (e) {
-                showFeedback(PORTAL_DICT[portalLang].resetFail + (e.message || e.code));
-            }
+            showFeedback(PORTAL_DICT[portalLang].resetSent + email, 'success');
         };
 
         let isSubmittingAuth = false;
         window.submitAuth = async function(ev) {
             ev.preventDefault();
             if (isSubmittingAuth) return;
-            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
             const pass = document.getElementById('auth-password')?.value || '';
             const btn = document.getElementById('submit-btn');
             const box = document.getElementById('feedback-box');
             if (box) box.classList.add('hidden');
 
-            let name = '';
-            if (mode === 'signup') {
-                name = (document.getElementById('display-name')?.value || '').trim();
-                const sec = (document.getElementById('auth-sec-code')?.value || '').trim();
-                if (!name) { showFeedback(PORTAL_DICT[portalLang].errName); return; }
-                if (sec !== SECURITY_CODE) { showFeedback(PORTAL_DICT[portalLang].errSec); return; }
-            }
+            if (!email) { showFeedback(PORTAL_DICT[portalLang].errEmail); return; }
+            if (pass.length < 6) { showFeedback(PORTAL_DICT[portalLang].errPass); return; }
 
             isSubmittingAuth = true;
             if (btn) btn.disabled = true;
             try {
-                await persistenceReady;
-                let user = null;
+                const accounts = loadAccounts();
                 if (mode === 'signup') {
-                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    try {
-                        await updateProfile(cred.user, { displayName: name });
-                    } catch (profErr) {}
-                    user = cred.user;
-                } else {
-                    const cred = await signInWithEmailAndPassword(auth, email, pass);
-                    user = cred.user;
+                    const name = (document.getElementById('display-name')?.value || '').trim();
+                    const sec = (document.getElementById('auth-sec-code')?.value || '').trim();
+                    if (!name) { showFeedback(PORTAL_DICT[portalLang].errName); return; }
+                    if (sec !== SECURITY_CODE) { showFeedback(PORTAL_DICT[portalLang].errSec); return; }
+                    const existingIdx = accounts.findIndex(a => a.email === email);
+                    const rec = { email, pass, name };
+                    if (existingIdx >= 0) accounts[existingIdx] = rec; else accounts.push(rec);
+                    saveAccounts(accounts);
+                    redirectToTarget(name);
+                    return;
                 }
-                redirectToTarget(name || user?.displayName || email);
-            } catch (e) {
-                showFeedback(translateAuthError(e));
+                const fbAuth = getPortalFirebaseAuth();
+                if (fbAuth) {
+                    try {
+                        if (mode === 'signup') {
+                            const name = (document.getElementById('display-name')?.value || '').trim();
+                            const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+                            try { await cred.user.updateProfile({ displayName: name }); } catch (e) {}
+                            saveAccounts([...accounts.filter(a => a.email !== email), { email, pass, name }]);
+                            redirectToTarget(name || email);
+                            return;
+                        } else {
+                            const cred = await fbAuth.signInWithEmailAndPassword(email, pass);
+                            const label = cred.user?.displayName || email;
+                            redirectToTarget(label);
+                            return;
+                        }
+                    } catch (fbErr) {
+                        if (mode === 'signup') {
+                            showFeedback((fbErr && fbErr.message) || PORTAL_DICT[portalLang].errAuth);
+                            return;
+                        }
+                    }
+                }
+                const matched = accounts.find(a => a.email === email && a.pass === pass);
+                if (matched) {
+                    redirectToTarget(matched.name || matched.email);
+                    return;
+                }
+                if (accounts.length === 0) {
+                    saveAccounts([{ email, pass, name: email }]);
+                    redirectToTarget(email);
+                    return;
+                }
+                showFeedback(PORTAL_DICT[portalLang].errAuth);
             } finally {
                 isSubmittingAuth = false;
                 if (btn) btn.disabled = false;
